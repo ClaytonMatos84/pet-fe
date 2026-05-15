@@ -3,6 +3,8 @@
 :root {
   --background: #f9fafb;
   --foreground: #111827;
+  --font-geist-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-geist-mono: "Fira Code", "JetBrains Mono", Menlo, monospace;
 }
 
 @theme inline {

@@ -1,4 +1,9 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const SERVER_API_URL = process.env.INTERNAL_API_URL;
+const CLIENT_API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function getApiUrl() {
+  return typeof window === "undefined" ? SERVER_API_URL : CLIENT_API_URL;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -47,7 +52,7 @@ export async function api<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
-  const url = `${API_URL}${path}`;
+  const url = `${getApiUrl()}${path}`;
 
   try {
     const response = await fetch(url, {
@@ -71,7 +76,7 @@ export async function api<T>(
 }
 
 export async function apiDelete(path: string): Promise<void> {
-  const url = `${API_URL}${path}`;
+  const url = `${getApiUrl()}${path}`;
 
   try {
     const response = await fetch(url, {
