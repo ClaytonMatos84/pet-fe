@@ -3,6 +3,19 @@ import { api } from "@/lib/api";
 import { Owner } from "@/lib/types";
 import { notFound } from "next/navigation";
 
+function formatPhoneForDisplay(value: string) {
+  const digits = value.replace(/\D/g, "");
+
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+
+  return value;
+}
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }
@@ -80,7 +93,9 @@ export default async function OwnerDetailPage({ params }: PageProps) {
             <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">
               Telefone
             </dt>
-            <dd className="mt-1 text-sm text-gray-900">{owner.telephone}</dd>
+            <dd className="mt-1 text-sm text-gray-900">
+              {formatPhoneForDisplay(owner.telephone)}
+            </dd>
           </div>
         </dl>
       </div>

@@ -9,11 +9,20 @@ interface VisitFormProps {
   petId: string;
 }
 
+function getTomorrowDate() {
+  return new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+}
+
+function getTodayDate() {
+  return new Date().toISOString().split("T")[0];
+}
+
 export default function VisitForm({ ownerId, petId }: VisitFormProps) {
   const router = useRouter();
+  const [minimumVisitDate] = useState(() => getTomorrowDate());
 
   const [form, setForm] = useState({
-    date: new Date().toISOString().split("T")[0],
+    date: minimumVisitDate,
     description: "",
   });
 
@@ -24,6 +33,9 @@ export default function VisitForm({ ownerId, petId }: VisitFormProps) {
   function validate(): boolean {
     const errors: Record<string, string> = {};
     if (!form.date) errors.date = "Data é obrigatória.";
+    if (form.date && form.date <= getTodayDate()) {
+      errors.date = "Data da visita deve ser futura.";
+    }
     if (!form.description.trim())
       errors.description = "Descrição é obrigatória.";
     setFieldErrors(errors);
@@ -69,6 +81,7 @@ export default function VisitForm({ ownerId, petId }: VisitFormProps) {
         <input
           type="date"
           value={form.date}
+          min={minimumVisitDate}
           onChange={(e) => setForm({ ...form, date: e.target.value })}
           className={`w-full px-4 py-2.5 text-sm border rounded-lg outline-none transition-shadow ${
             fieldErrors.date

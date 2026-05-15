@@ -9,6 +9,21 @@ interface OwnerFormProps {
   owner?: Owner;
 }
 
+function onlyDigits(value: string) {
+  return value.replace(/\D/g, "").slice(0, 11);
+}
+
+function formatPhone(value: string) {
+  const digits = onlyDigits(value);
+
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
 export default function OwnerForm({ owner }: OwnerFormProps) {
   const router = useRouter();
   const isEdit = !!owner;
@@ -18,7 +33,7 @@ export default function OwnerForm({ owner }: OwnerFormProps) {
     lastName: owner?.lastName || "",
     address: owner?.address || "",
     city: owner?.city || "",
-    telephone: owner?.telephone || "",
+    telephone: formatPhone(owner?.telephone || ""),
     email: owner?.email || "",
   });
 
@@ -33,6 +48,12 @@ export default function OwnerForm({ owner }: OwnerFormProps) {
     if (!form.address.trim()) errors.address = "Endereço é obrigatório.";
     if (!form.city.trim()) errors.city = "Cidade é obrigatória.";
     if (!form.telephone.trim()) errors.telephone = "Telefone é obrigatório.";
+    if (form.telephone.trim()) {
+      const telephoneDigits = onlyDigits(form.telephone);
+      if (telephoneDigits.length < 10 || telephoneDigits.length > 11) {
+        errors.telephone = "Telefone deve conter 10 ou 11 dígitos.";
+      }
+    }
     if (!form.email.trim()) {
       errors.email = "E-mail é obrigatório.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
@@ -49,17 +70,22 @@ export default function OwnerForm({ owner }: OwnerFormProps) {
     setLoading(true);
     setError("");
 
+    const payload = {
+      ...form,
+      telephone: onlyDigits(form.telephone),
+    };
+
     try {
       if (isEdit) {
         await api<Owner>(`/api/owners/${owner.id}`, {
           method: "PUT",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         router.push(`/owners/${owner.id}`);
       } else {
         const created = await api<Owner>("/api/owners", {
           method: "POST",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         router.push(`/owners/${created.id}`);
       }
@@ -75,7 +101,8 @@ export default function OwnerForm({ owner }: OwnerFormProps) {
   }
 
   function handleChange(field: string, value: string) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    const nextValue = field === "telephone" ? formatPhone(value) : value;
+    setForm((prev) => ({ ...prev, [field]: nextValue }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => {
         const next = { ...prev };

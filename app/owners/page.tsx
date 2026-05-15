@@ -4,6 +4,19 @@ import { Owner, PaginatedResponse } from "@/lib/types";
 import Pagination from "@/components/Pagination";
 import SearchOwners from "./SearchOwners";
 
+function formatPhoneForDisplay(value: string) {
+  const digits = value.replace(/\D/g, "");
+
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+
+  return value;
+}
+
 interface PageProps {
   searchParams: Promise<{ page?: string; name?: string }>;
 }
@@ -111,7 +124,7 @@ export default async function OwnersPage({ searchParams }: PageProps) {
                         {owner.city}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {owner.telephone}
+                        {formatPhoneForDisplay(owner.telephone)}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-600">
                         {owner.email}

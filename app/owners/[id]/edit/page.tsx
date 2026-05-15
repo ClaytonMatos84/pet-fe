@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 import { Owner } from "@/lib/types";
 import OwnerForm from "@/components/OwnerForm";
+import Breadcrumb from "@/components/Breadcrumb";
 import { notFound } from "next/navigation";
 
 interface PageProps {
@@ -19,6 +20,13 @@ export default async function EditOwnerPage({ params }: PageProps) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <Breadcrumb
+        items={[
+          { label: "Proprietários", href: "/owners" },
+          { label: `${owner.firstName} ${owner.lastName}`, href: `/owners/${owner.id}` },
+          { label: "Editar Proprietário" },
+        ]}
+      />
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">
           Editar Proprietário
